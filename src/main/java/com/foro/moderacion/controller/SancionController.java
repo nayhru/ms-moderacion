@@ -1,5 +1,6 @@
 package com.foro.moderacion.controller;
 
+import com.foro.moderacion.dto.ContenidoBaneadoResponse;
 import com.foro.moderacion.dto.EstadoContenidoResponse;
 import com.foro.moderacion.dto.SancionRequest;
 import com.foro.moderacion.dto.SancionResponse;
@@ -42,6 +43,12 @@ public class SancionController {
     @GetMapping("/activas")
     public EstadoContenidoResponse getEstadoContenido(@RequestParam TipoContenido tipo, @RequestParam Long id) {
         return sancionService.getEstadoContenido(tipo, id);
+    }
+
+    // Lista publica de todo lo que el foro debe ocultar, para no consultar contenido por contenido
+    @GetMapping("/baneados")
+    public List<ContenidoBaneadoResponse> getContenidoBaneado() {
+        return sancionService.getContenidoBaneado();
     }
 
     @GetMapping("/{id}")

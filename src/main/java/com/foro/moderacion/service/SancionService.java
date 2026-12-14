@@ -1,5 +1,6 @@
 package com.foro.moderacion.service;
 
+import com.foro.moderacion.dto.ContenidoBaneadoResponse;
 import com.foro.moderacion.dto.EstadoContenidoResponse;
 import com.foro.moderacion.dto.SancionRequest;
 import com.foro.moderacion.dto.SancionResponse;
@@ -17,6 +18,8 @@ public interface SancionService {
     SancionResponse getSancionById(Long id);
 
     EstadoContenidoResponse getEstadoContenido(TipoContenido tipoContenido, Long idContenido);
+
+    List<ContenidoBaneadoResponse> getContenidoBaneado();
 
     SancionResponse createSancion(SancionRequest sancion, Jwt moderador);
 
