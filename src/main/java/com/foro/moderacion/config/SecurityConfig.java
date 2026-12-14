@@ -36,7 +36,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/reportes").authenticated()
                         .requestMatchers("/api/reportes/**").hasAnyRole("MODERADOR", "ADMIN")
                         // Consulta publica para saber si un tema o comentario esta baneado
-                        .requestMatchers(HttpMethod.GET, "/api/sanciones/activas").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/sanciones/activas", "/api/sanciones/baneados").permitAll()
                         .requestMatchers("/api/sanciones/**").hasAnyRole("MODERADOR", "ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(servidor -> servidor

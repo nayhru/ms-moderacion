@@ -19,6 +19,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.oauth2.jwt.Jwt;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -91,5 +92,37 @@ class SancionServiceImplTest {
 
         assertThrows(SolicitudInvalidaException.class, () -> sancionService.createSancion(new SancionRequest(
                 TipoContenido.TEMA, 3L, TipoSancion.OCULTAR, "Contenido fuera de las normas", 7L), moderador));
+    }
+
+    private static Sancion sancion(long id, TipoContenido tipo, long idContenido, TipoSancion tipoSancion) {
+        Sancion sancion = new Sancion();
+        sancion.setId(id);
+        sancion.setTipoContenido(tipo);
+        sancion.setIdContenido(idContenido);
+        sancion.setTipoSancion(tipoSancion);
+        sancion.setMotivo("Motivo " + id);
+        return sancion;
+    }
+
+    @Test
+    void elListadoDeBaneadosSoloIncluyeSancionesQueBloqueanYSinRepetir() {
+        SancionStrategy advertencia = org.mockito.Mockito.mock(SancionStrategy.class);
+        when(advertencia.bloqueaContenido()).thenReturn(false);
+        when(estrategia.bloqueaContenido()).thenReturn(true);
+        when(sancionFactory.obtener(TipoSancion.OCULTAR)).thenReturn(estrategia);
+        when(sancionFactory.obtener(TipoSancion.ELIMINAR)).thenReturn(estrategia);
+        when(sancionFactory.obtener(TipoSancion.ADVERTENCIA)).thenReturn(advertencia);
+        when(sancionRepository.findByActivaTrueOrderByFechaCreacionDesc()).thenReturn(List.of(
+                sancion(3, TipoContenido.TEMA, 4, TipoSancion.ELIMINAR),
+                sancion(2, TipoContenido.TEMA, 4, TipoSancion.OCULTAR),
+                sancion(1, TipoContenido.COMENTARIO, 7, TipoSancion.OCULTAR),
+                sancion(4, TipoContenido.COMENTARIO, 8, TipoSancion.ADVERTENCIA)));
+
+        var baneados = sancionService.getContenidoBaneado();
+
+        assertEquals(2, baneados.size());
+        assertEquals(3L, baneados.get(0).sancionId());
+        assertEquals(TipoContenido.COMENTARIO, baneados.get(1).tipoContenido());
+        assertEquals(7L, baneados.get(1).idContenido());
     }
 }

@@ -42,4 +42,6 @@ public interface SancionRepository extends JpaRepository<Sancion, Long> {
     boolean existsByReporteId(Long reporteId);
 
     boolean existsByReporteIdAndActivaTrue(Long reporteId);
+
+    List<Sancion> findByActivaTrueOrderByFechaCreacionDesc();
 }

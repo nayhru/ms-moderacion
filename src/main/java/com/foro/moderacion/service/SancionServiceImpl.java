@@ -1,5 +1,6 @@
 package com.foro.moderacion.service;
 
+import com.foro.moderacion.dto.ContenidoBaneadoResponse;
 import com.foro.moderacion.dto.EstadoContenidoResponse;
 import com.foro.moderacion.dto.SancionRequest;
 import com.foro.moderacion.dto.SancionResponse;
@@ -23,7 +24,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @Slf4j
@@ -71,6 +74,19 @@ public class SancionServiceImpl implements SancionService {
                 .baneado(baneado)
                 .sancionesActivas(activas.stream().map(SancionResponse::desde).toList())
                 .build();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContenidoBaneadoResponse> getContenidoBaneado() {
+        // Una entrada por contenido: si tiene varias sanciones que lo bloquean, queda la mas reciente
+        Map<String, ContenidoBaneadoResponse> baneados = new LinkedHashMap<>();
+        sancionRepository.findByActivaTrueOrderByFechaCreacionDesc().stream()
+                .filter(sancion -> sancionFactory.obtener(sancion.getTipoSancion()).bloqueaContenido())
+                .forEach(sancion -> baneados.putIfAbsent(sancion.getTipoContenido() + "-" + sancion.getIdContenido(),
+                        ContenidoBaneadoResponse.desde(sancion)));
+        log.debug("Consulta de contenido baneado: total={}", baneados.size());
+        return List.copyOf(baneados.values());
     }
 
     @Override
