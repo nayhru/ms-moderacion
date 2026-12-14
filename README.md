@@ -97,6 +97,7 @@ administra sus propios datos. Hibernate solo valida el esquema (`ddl-auto=valida
 | PUT | `/api/sanciones/{id}/revocar` | MODERADOR o ADMIN | Revoca la sanción (quita el baneo) |
 | DELETE | `/api/sanciones/{id}` | MODERADOR o ADMIN | Elimina una sanción |
 | GET | `/api/sanciones/activas?tipo=TEMA&id=3` | Público | Indica si el contenido está baneado y sus sanciones activas |
+| GET | `/api/sanciones/baneados` | Público | Lista todo el contenido baneado (sanciones activas OCULTAR o ELIMINAR), una entrada por contenido |
 
 Ejemplo de cuerpo para `POST /api/sanciones`:
 
