@@ -28,6 +28,10 @@
 	</scm>
 	<properties>
 		<java.version>21</java.version>
+		<jacoco.version>0.8.16</jacoco.version>
+		<!-- SonarQube Cloud lee el informe de JaCoCo; se repiten las mismas exclusiones para que no cuenten como lineas sin cubrir -->
+		<sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
+		<sonar.coverage.exclusions>**/MsModeracionApplication.java,**/dto/*Request.java,**/dto/EstadoContenidoResponse.java</sonar.coverage.exclusions>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -114,6 +118,42 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+			<!--
+				Cobertura de pruebas con JaCoCo: el informe queda en target/site/jacoco (html, xml y csv).
+				Se excluye de la medicion solo lo que no tiene logica propia:
+				  - MsModeracionApplication: solo contiene el main que levanta Spring.
+				  - dto/*Request: records de entrada con anotaciones de validacion, sin metodos propios.
+				  - dto/EstadoContenidoResponse: record de salida con builder de Lombok, sin metodos propios.
+				Los servicios, estrategias, factory, controladores, configuracion de seguridad, mapeos (desde/de)
+				y el manejador global de errores si se miden.
+			-->
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<version>${jacoco.version}</version>
+				<configuration>
+					<excludes>
+						<exclude>com/foro/moderacion/MsModeracionApplication.class</exclude>
+						<exclude>com/foro/moderacion/dto/*Request.class</exclude>
+						<exclude>com/foro/moderacion/dto/EstadoContenidoResponse*.class</exclude>
+					</excludes>
+				</configuration>
+				<executions>
+					<execution>
+						<id>preparar-agente</id>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>informe-cobertura</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>report</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>

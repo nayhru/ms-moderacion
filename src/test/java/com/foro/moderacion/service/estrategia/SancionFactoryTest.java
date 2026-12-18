@@ -4,12 +4,14 @@ import com.foro.moderacion.exception.AccesoDenegadoException;
 import com.foro.moderacion.model.Sancion;
 import com.foro.moderacion.model.TipoContenido;
 import com.foro.moderacion.model.TipoSancion;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.oauth2.jwt.Jwt;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -52,5 +54,16 @@ class SancionFactoryTest {
 
         assertThrows(AccesoDenegadoException.class, () -> eliminar.aplicar(sancionSobreTema(), token("moderador", "MODERADOR")));
         assertDoesNotThrow(() -> eliminar.aplicar(sancionSobreTema(), token("admin", "ADMIN")));
+    }
+
+    @Test
+    @DisplayName("Pedir un tipo sin estrategia registrada lanza IllegalStateException")
+    void unTipoSinEstrategiaRegistradaLanzaError() {
+        SancionFactory incompleta = new SancionFactory(List.of(new EliminarSancionStrategy()));
+
+        IllegalStateException error = assertThrows(IllegalStateException.class,
+                () -> incompleta.obtener(TipoSancion.OCULTAR));
+        assertEquals(
+                "No hay una estrategia registrada para la sancion OCULTAR", error.getMessage());
     }
 }
