@@ -18,7 +18,9 @@ final class Permisos {
     }
 
     static boolean esGestor(Jwt usuario) {
-        return ROLES_DE_GESTION.contains(usuario.getClaimAsString("rol"));
+        String rol = usuario.getClaimAsString("rol");
+        // Set.of no acepta null: un token sin rol no tiene permisos de gestión
+        return rol != null && ROLES_DE_GESTION.contains(rol);
     }
 
     static void validarAutorOGestor(Long idAutor, Jwt usuario) {
